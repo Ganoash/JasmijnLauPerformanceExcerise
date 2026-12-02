@@ -22,8 +22,8 @@ HTML);
 
 			self::assertStringContainsString('Kies 3 oefeningen', $html);
 			self::assertStringContainsString('Stel je training samen', $html);
-			self::assertLessThan(strpos($html, 'data-lpt-picker'), strpos($html, '</table>'));
-			self::assertLessThan(strpos($html, 'data-lpt-instructions'), strpos($html, 'data-lpt-picker'));
+			self::assertLessThan(strpos($html, '<table'), strpos($html, 'data-lpt-picker'));
+			self::assertLessThan(strpos($html, 'data-lpt-instructions'), strpos($html, '</table>'));
 			self::assertStringNotContainsString('data-lpt-gym', $html);
 			self::assertStringContainsString('<td role="columnheader"><strong>Oefening</strong></td>', $html);
 			self::assertStringContainsString('<td role="rowheader">1. Calf raise &amp; hold</td>', $html);
