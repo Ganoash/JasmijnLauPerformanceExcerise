@@ -42,6 +42,7 @@ HTML);
 
 			self::assertStringContainsString('data-lpt-exercise-draw="1"', $html);
 			self::assertStringContainsString('data-lpt-gym', $html);
+			self::assertStringContainsString('Ik ben in de gym', $html);
 			self::assertStringContainsString('Kies 1 oefening</button>', $html);
 		}
 	}

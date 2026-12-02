@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
 		<div class="lpt-exercise-picker__actions">
 			<?php if ($gym_filter) : ?>
 				<label class="lpt-exercise-picker__gym">
-					<input type="checkbox" data-lpt-gym><span>Ben je in de gym?</span>
+					<input type="checkbox" data-lpt-gym><span>Ik ben in de gym</span>
 				</label>
 			<?php endif; ?>
 			<div class="wp-block-button">
