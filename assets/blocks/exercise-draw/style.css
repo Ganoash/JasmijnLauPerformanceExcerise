@@ -38,9 +38,7 @@
   accent-color: currentColor;
 }
 
-.lpt-exercise-picker__actions .wp-block-button__link {
-  background-color: #000;
-  color: #fff;
+.lpt-exercise-picker__actions button {
   min-block-size: 44px;
   cursor: pointer;
 }
