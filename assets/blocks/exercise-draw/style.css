@@ -1,0 +1,59 @@
+.wp-block-table > .lpt-exercise-table {
+  background-color: var(--wp--preset--color--custom-color-2, #f77a2b);
+  color: var(--wp--preset--color--custom-color-3, #fff);
+}
+
+.lpt-exercise-picker {
+  margin-block: clamp(1.5rem, 4vw, 2.5rem);
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0.75rem;
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.lpt-exercise-picker .lpt-exercise-picker__heading {
+  margin: 0 0 0.85rem;
+  font-size: var(--wp--preset--font-size--large, 1.5rem);
+}
+
+.lpt-exercise-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.lpt-exercise-picker__gym {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.lpt-exercise-picker__gym input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin: 0;
+  accent-color: currentColor;
+}
+
+.lpt-exercise-picker__actions button {
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.lpt-exercise-picker__results > :not([hidden]) {
+  margin-block: 0.85rem 0;
+}
+
+@media (max-width: 32rem) {
+  .lpt-exercise-picker__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lpt-exercise-picker__actions button {
+    inline-size: 100%;
+  }
+}

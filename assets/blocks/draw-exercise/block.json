@@ -1,0 +1,23 @@
+{
+  "apiVersion": 3,
+  "name": "lau-performance-training/draw-exercise",
+  "title": "Oefening",
+  "category": "widgets",
+  "icon": "list-view",
+  "parent": ["lau-performance-training/exercise-draw"],
+  "supports": {
+    "html": false
+  },
+  "attributes": {
+    "title": { "type": "string", "default": "" },
+    "repetitions": { "type": "string", "default": "" },
+    "weight": { "type": "string", "default": "" },
+    "equipment": {
+      "type": "string",
+      "enum": ["", "outside-gym", "gym"],
+      "default": ""
+    },
+    "anchor": { "type": "string", "default": "" }
+  },
+  "editorScript": "lpt-exercise-draw-editor"
+}
