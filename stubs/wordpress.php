@@ -8,6 +8,15 @@ const LPT_PLUGIN_DIR = '';
 const LPT_PLUGIN_URL = '';
 const LPT_VERSION = '0.2.0';
 
+class WP_Block
+{
+	public ?string $name = null;
+	/** @var iterable<WP_Block> */
+	public iterable $inner_blocks = [];
+	/** @var array<string,mixed> */
+	public array $attributes = [];
+}
+
 class WP_User
 {
 	public int $ID = 0;

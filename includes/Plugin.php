@@ -10,6 +10,7 @@ use LauPerformanceTraining\Admin\TrainingTypePage;
 use LauPerformanceTraining\Admin\UserOverviewPage;
 use LauPerformanceTraining\Activation\DatabaseInstaller;
 use LauPerformanceTraining\Ajax\FrontendTrainingSaveAction;
+use LauPerformanceTraining\Blocks\ExerciseDrawBlock;
 use LauPerformanceTraining\Blocks\DashboardSchemaBlock;
 use LauPerformanceTraining\Blocks\HeartRateZonesBlock;
 use LauPerformanceTraining\Cron\SchemaCreationJob;
@@ -100,6 +101,7 @@ final class Plugin
 		(new SchemaCreationJob($schema_creation_service))->register();
 		(new DashboardSchemaBlock($date_factory))->register();
 		(new HeartRateZonesBlock($heart_rate_zones))->register();
+		(new ExerciseDrawBlock())->register();
 		(new FrontendTrainingSaveAction(
 			new FrontendFeedbackService(
 				$training_repository,
