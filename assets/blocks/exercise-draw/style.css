@@ -16,6 +16,10 @@
   font-size: var(--wp--preset--font-size--large, 1.5rem);
 }
 
+.lpt-exercise-picker .lpt-exercise-picker__description {
+  margin: 0 0 0.85rem;
+}
+
 .lpt-exercise-picker__actions {
   display: flex;
   flex-wrap: wrap;

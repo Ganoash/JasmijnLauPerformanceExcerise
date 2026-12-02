@@ -1,7 +1,7 @@
 (function (wp) {
   const { registerBlockType } = wp.blocks;
   const { InnerBlocks, InspectorControls, useBlockProps } = wp.blockEditor;
-  const { PanelBody, SelectControl, TextControl, ToggleControl } = wp.components;
+  const { PanelBody, SelectControl, TextareaControl, TextControl, ToggleControl } = wp.components;
   const { useSelect } = wp.data;
   const { createElement, useEffect } = wp.element;
   const exerciseBlock = "lau-performance-training/draw-exercise";
@@ -20,6 +20,18 @@
             PanelBody,
             { title: "Trekking" },
             createElement(TextControl, {
+              label: "Titel keuzehulp",
+              placeholder: "Stel je training samen",
+              value: attributes.pickerTitle,
+              onChange: (pickerTitle) => setAttributes({ pickerTitle }),
+            }),
+            createElement(TextareaControl, {
+              label: "Korte toelichting",
+              rows: 3,
+              value: attributes.pickerDescription,
+              onChange: (pickerDescription) => setAttributes({ pickerDescription }),
+            }),
+            createElement(TextControl, {
               label: "Aantal te kiezen oefeningen",
               type: "number",
               min: 1,
@@ -33,11 +45,18 @@
               },
             }),
             createElement(ToggleControl, {
-              label: "Toon gymvinkje",
-              help: "Met dit vinkje aan stel je per oefening in welke locatie geschikt is.",
+              label: "Toon vinkje",
+              help: "Stel per oefening in of die alleen meetelt als het vinkje aanstaat.",
               checked: attributes.gymFilter,
               onChange: (gymFilter) => setAttributes({ gymFilter }),
             }),
+            attributes.gymFilter &&
+              createElement(TextControl, {
+                label: "Tekst bij het vinkje",
+                placeholder: "Ik ben in de gym",
+                value: attributes.filterLabel,
+                onChange: (filterLabel) => setAttributes({ filterLabel }),
+              }),
           ),
         ),
         createElement(InnerBlocks, {
@@ -87,14 +106,20 @@
           value: attributes.weight,
           onChange: (weight) => setAttributes({ weight }),
         }),
+        createElement(ToggleControl, {
+          label: "Meenemen in de keuzehulp",
+          help: "De oefening blijft in de tabel en instructies staan.",
+          checked: attributes.includeInDraw,
+          onChange: (includeInDraw) => setAttributes({ includeInDraw }),
+        }),
         createElement(SelectControl, {
-          label: "Materiaal",
-          help: "Bij een ingeschakeld gymfilter doen alleen oefeningen met een materiaalkeuze mee.",
+          label: "Beschikbaarheid",
+          help: "Bij gebruik van een vinkje doen alleen oefeningen met een ingestelde beschikbaarheid mee.",
           value: attributes.equipment,
           options: [
             { label: "Nog niet ingesteld", value: "" },
-            { label: "Geschikt buiten de gym", value: "outside-gym" },
-            { label: "Gymmateriaal nodig", value: "gym" },
+            { label: "Ook zonder vinkje beschikbaar", value: "outside-gym" },
+            { label: "Alleen als het vinkje aanstaat", value: "gym" },
           ],
           onChange: (equipment) => setAttributes({ equipment }),
         }),

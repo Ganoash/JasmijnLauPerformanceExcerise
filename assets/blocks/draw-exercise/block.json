@@ -12,6 +12,7 @@
     "title": { "type": "string", "default": "" },
     "repetitions": { "type": "string", "default": "" },
     "weight": { "type": "string", "default": "" },
+    "includeInDraw": { "type": "boolean", "default": true },
     "equipment": {
       "type": "string",
       "enum": ["", "outside-gym", "gym"],

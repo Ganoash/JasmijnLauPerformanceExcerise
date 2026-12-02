@@ -1,7 +1,7 @@
 {
   "apiVersion": 3,
   "name": "lau-performance-training/exercise-draw",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "title": "Oefeningen kiezen",
   "category": "widgets",
   "icon": "list-view",
@@ -11,7 +11,10 @@
   },
   "attributes": {
     "count": { "type": "integer", "default": 3 },
-    "gymFilter": { "type": "boolean", "default": false }
+    "gymFilter": { "type": "boolean", "default": false },
+    "pickerTitle": { "type": "string", "default": "" },
+    "pickerDescription": { "type": "string", "default": "" },
+    "filterLabel": { "type": "string", "default": "" }
   },
   "editorScript": "lpt-exercise-draw-editor",
   "style": "file:./style.css",

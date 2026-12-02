@@ -9,7 +9,9 @@
     const exercises = new Map();
 
     draw
-      .querySelectorAll(":scope > [data-lpt-instructions] > [data-lpt-equipment]")
+      .querySelectorAll(
+        ":scope > [data-lpt-instructions] > [data-lpt-equipment]:not([data-lpt-excluded])",
+      )
       .forEach((section) => {
         const title = section.querySelector(":scope > [data-lpt-exercise-title]");
         if (section.id && title && !exercises.has(section.id)) {

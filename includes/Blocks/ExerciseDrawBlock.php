@@ -9,6 +9,7 @@ use WP_Block;
 final class ExerciseDrawBlock
 {
 	private const EXERCISE = 'lau-performance-training/draw-exercise';
+	private const ASSET_DIRECTORY = 'assets/blocks/exercise-draw/';
 
 	public function register(): void
 	{
@@ -19,17 +20,17 @@ final class ExerciseDrawBlock
 	{
 		wp_register_script(
 			'lpt-exercise-draw-editor',
-			LPT_PLUGIN_URL . 'assets/blocks/exercise-draw/editor.js',
+			LPT_PLUGIN_URL . self::ASSET_DIRECTORY . 'editor.js',
 			['wp-block-editor', 'wp-blocks', 'wp-components', 'wp-data', 'wp-element'],
-			LPT_VERSION,
+			(string) filemtime(LPT_PLUGIN_DIR . self::ASSET_DIRECTORY . 'editor.js'),
 			true
 		);
 
 		wp_register_script(
 			'lpt-exercise-draw-view',
-			LPT_PLUGIN_URL . 'assets/blocks/exercise-draw/view.js',
+			LPT_PLUGIN_URL . self::ASSET_DIRECTORY . 'view.js',
 			[],
-			LPT_VERSION,
+			(string) filemtime(LPT_PLUGIN_DIR . self::ASSET_DIRECTORY . 'view.js'),
 			true
 		);
 
@@ -48,6 +49,7 @@ final class ExerciseDrawBlock
 	public function renderList(array $attributes, string $content, WP_Block $block): string
 	{
 		$rows = [];
+		$show_weight = false;
 		foreach ($block->inner_blocks as $child) {
 			if (self::EXERCISE !== $child->name) {
 				continue;
@@ -56,6 +58,7 @@ final class ExerciseDrawBlock
 			$row = $this->exerciseFields($child->attributes);
 			if ('' !== $row['title']) {
 				$rows[] = $row;
+				$show_weight = $show_weight || '' !== $row['weight'];
 			}
 		}
 
@@ -63,9 +66,13 @@ final class ExerciseDrawBlock
 		$count = $attributes['count'] ?? 3;
 		View::render('frontend/exercise-draw.php', [
 			'rows' => $rows,
+			'show_weight' => $show_weight,
 			'instructions' => $content,
 			'count' => is_int($count) && $count > 0 ? $count : 3,
 			'gym_filter' => true === ($attributes['gymFilter'] ?? false),
+			'picker_title' => $this->textAttribute($attributes, 'pickerTitle', 'Stel je training samen'),
+			'picker_description' => $this->textAttribute($attributes, 'pickerDescription'),
+			'filter_label' => $this->textAttribute($attributes, 'filterLabel', 'Ik ben in de gym'),
 		]);
 		return (string) ob_get_clean();
 	}
@@ -76,8 +83,20 @@ final class ExerciseDrawBlock
 		$exercise = $this->exerciseFields($attributes);
 
 		ob_start();
-		View::render('frontend/draw-exercise.php', ['exercise' => $exercise, 'instructions' => $content]);
+		View::render('frontend/draw-exercise.php', [
+			'exercise' => $exercise,
+			'instructions' => $content,
+			'excluded' => false === ($attributes['includeInDraw'] ?? true),
+		]);
 		return (string) ob_get_clean();
+	}
+
+	/** @param array<string,mixed> $attributes */
+	private function textAttribute(array $attributes, string $name, string $default = ''): string
+	{
+		$value = $attributes[$name] ?? '';
+		$text = is_string($value) ? trim($value) : '';
+		return '' !== $text ? $text : $default;
 	}
 
 	/**
@@ -88,8 +107,7 @@ final class ExerciseDrawBlock
 	{
 		$fields = [];
 		foreach (['title', 'repetitions', 'weight', 'equipment', 'anchor'] as $name) {
-			$value = $attributes[$name] ?? '';
-			$fields[$name] = is_string($value) ? trim($value) : '';
+			$fields[$name] = $this->textAttribute($attributes, $name);
 		}
 
 		if (! in_array($fields['equipment'], ['outside-gym', 'gym'], true)) {

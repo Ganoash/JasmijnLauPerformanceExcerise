@@ -45,5 +45,37 @@ HTML);
 			self::assertStringContainsString('Ik ben in de gym', $html);
 			self::assertStringContainsString('Kies 1 oefening</button>', $html);
 		}
+
+		public function test_warmup_uses_custom_text_and_keeps_excluded_exercises_in_the_table(): void
+		{
+			$html = do_blocks(<<<'HTML'
+<!-- wp:lau-performance-training/exercise-draw {"pickerTitle":"Warming-up voor krachttraining","pickerDescription":"Alleen voor de warming-up bij krachttraining.","gymFilter":true,"filterLabel":"Ik heb een Swiss ball"} -->
+<!-- wp:lau-performance-training/draw-exercise {"title":"Plank circles","repetitions":"3 × 30 sec","equipment":"gym","anchor":"oefening-circles"} /-->
+<!-- wp:lau-performance-training/draw-exercise {"title":"Jumping split squats","repetitions":"Overslaan in wedstrijdweken","includeInDraw":false,"anchor":"oefening-squats"} -->
+<!-- wp:paragraph -->
+<p>De oorspronkelijke uitleg blijft zichtbaar.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:lau-performance-training/draw-exercise -->
+<!-- /wp:lau-performance-training/exercise-draw -->
+HTML);
+
+			self::assertStringContainsString('Warming-up voor krachttraining</h2>', $html);
+			self::assertStringContainsString('Alleen voor de warming-up bij krachttraining.</p>', $html);
+			self::assertStringContainsString('Ik heb een Swiss ball</span>', $html);
+			self::assertStringContainsString('data-lpt-equipment="gym">', $html);
+			self::assertStringContainsString('id="oefening-squats" data-lpt-equipment="" data-lpt-excluded', $html);
+			self::assertStringContainsString('2. Jumping split squats</td>', $html);
+			self::assertStringContainsString('De oorspronkelijke uitleg blijft zichtbaar.</p>', $html);
+			self::assertStringNotContainsString('<strong>Gewicht</strong>', $html);
+		}
+
+		public function test_blank_custom_text_uses_the_existing_defaults(): void
+		{
+			$html = do_blocks('<!-- wp:lau-performance-training/exercise-draw {"pickerTitle":" ","pickerDescription":" ","gymFilter":true,"filterLabel":" "} /-->');
+
+			self::assertStringContainsString('Stel je training samen</h2>', $html);
+			self::assertStringContainsString('Ik ben in de gym</span>', $html);
+			self::assertStringNotContainsString('lpt-exercise-picker__description', $html);
+		}
 	}
 }
