@@ -1,6 +1,7 @@
 {
   "apiVersion": 3,
   "name": "lau-performance-training/exercise-draw",
+  "version": "1.0.1",
   "title": "Oefeningen kiezen",
   "category": "widgets",
   "icon": "list-view",
