@@ -31,7 +31,7 @@ final class GoalValidator
 			'goal_date'   => $goal_date,
 			'target_time' => $this->text($input['target_time'] ?? ''),
 			'actual_time' => $actual_time,
-			'active'      => isset($input['active']) && (string) $input['active'] === '1',
+			'active'      => $actual_time === '' && isset($input['active']) && (string) $input['active'] === '1',
 		];
 	}
 
@@ -42,12 +42,13 @@ final class GoalValidator
 			throw new InvalidArgumentException('Wedstrijddatum is verplicht.');
 		}
 
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-		if (! $parsed || $parsed->format('Y-m-d') !== $date) {
+		$format = preg_match('/^[0-9]{2}-[0-9]{2}-[0-9]{4}$/D', $date) ? 'd-m-Y' : 'Y-m-d';
+		$parsed = DateTimeImmutable::createFromFormat('!' . $format, $date);
+		if (! $parsed || $parsed->format($format) !== $date) {
 			throw new InvalidArgumentException('Ongeldige wedstrijddatum.');
 		}
 
-		return $date;
+		return $parsed->format('Y-m-d');
 	}
 
 	private function text(mixed $value): string

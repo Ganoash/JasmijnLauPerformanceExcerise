@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace LauPerformanceTraining\Support;
 
+use DateTimeImmutable;
+
 final class GoalFormatter
 {
 	private const MONTHS = [
@@ -35,5 +37,12 @@ final class GoalFormatter
 	public static function targetTime(string $target_time): string
 	{
 		return $target_time !== '' ? $target_time : 'Geen streeftijd';
+	}
+
+	public static function numericDate(string $date): string
+	{
+		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+		return $parsed ? $parsed->format('d-m-Y') : $date;
 	}
 }

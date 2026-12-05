@@ -40,6 +40,34 @@
   margin-bottom: 28px;
 }
 
+.lpt-goal-form-section {
+  scroll-margin-block-start: 3rem;
+}
+
+.lpt-goal-reminder {
+  box-sizing: border-box;
+  width: min(32rem, calc(100% - 2rem));
+  border: 1px solid #d8dee4;
+  border-radius: 6px;
+  padding: clamp(16px, 4vw, 28px);
+  background: #fff;
+  color: #202124;
+  overflow-wrap: anywhere;
+}
+
+.lpt-goal-reminder::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.lpt-goal-reminder h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.lpt-goal-reminder p {
+  margin: 12px 0 20px;
+}
+
 .lpt-goal-form {
   display: grid;
   gap: 14px;
@@ -71,6 +99,11 @@
   font: inherit;
 }
 
+.lpt-goal-form input[name="goal_date"]::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
 .lpt-goal-active-toggle {
   display: inline-flex !important;
   grid-template-columns: auto auto;
@@ -93,6 +126,7 @@
 
 .lpt-goal-actions button,
 .lpt-goal-card-actions a,
+.lpt-goal-reminder .lpt-goal-actions a,
 .lpt-goal-secondary {
   display: inline-flex;
   align-items: center;
@@ -109,10 +143,17 @@
   cursor: pointer;
 }
 
-.lpt-goal-secondary {
+.lpt-goal-secondary,
+.lpt-goal-actions .lpt-goal-secondary {
   border-color: #b8c0cc;
   background: #fff;
   color: #202124;
+}
+
+.lpt-goal-reminder .lpt-goal-actions > :is(a, button) {
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: inherit;
 }
 
 .lpt-goals-section h2 {

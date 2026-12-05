@@ -26,6 +26,44 @@ final class GoalsPage
 	{
 		add_action('admin_post_lpt_save_goal', [$this, 'save']);
 		add_action('admin_post_lpt_delete_goal', [$this, 'delete']);
+		add_action('wp_enqueue_scripts', [$this, 'prepareReminder']);
+	}
+
+	public function prepareReminder(): void
+	{
+		if (! is_user_logged_in() || ! is_front_page()) {
+			return;
+		}
+
+		$session_token = wp_get_session_token();
+		if ($session_token === '') {
+			return;
+		}
+
+		$today = current_time('Y-m-d');
+		$overdue_goals = array_values(array_filter(
+			$this->goals->findActiveByUser(get_current_user_id()),
+			static fn (Goal $goal): bool => $goal->goalDate < $today && $goal->actualTime === ''
+		));
+		if ($overdue_goals === []) {
+			return;
+		}
+
+		$first_goal = $overdue_goals[0];
+		$names = array_map(static fn (Goal $goal): string => $goal->name, $overdue_goals);
+		$last_name = array_pop($names);
+		$data = [
+			'goal_names'  => $names === [] ? $last_name : implode(', ', $names) . ' en ' . $last_name,
+			'multiple'    => count($overdue_goals) > 1,
+			'edit_url'    => add_query_arg('edit_goal_id', (string) $first_goal->id, home_url('/training-goals/')) . '#lpt-goal-form',
+			'session_key' => wp_hash($session_token),
+		];
+
+		wp_enqueue_style('lpt-goals', LPT_PLUGIN_URL . 'assets/frontend/goals.css', [], LPT_VERSION);
+		wp_enqueue_script('lpt-goal-reminder', LPT_PLUGIN_URL . 'assets/frontend/goal-reminder.js', [], LPT_VERSION, true);
+		add_action('wp_footer', static function () use ($data): void {
+			View::render('frontend/goal-reminder.php', $data);
+		});
 	}
 
 	public function render(int $route_user_id = 0): void

@@ -25,15 +25,16 @@ if (class_exists('WP_UnitTestCase')) {
 		public function test_goals_page_template_renders_active_and_inactive_sections(): void
 		{
 			$user = self::factory()->user->create_and_get(['display_name' => 'Wedstrijd Atleet']);
+			$active_goal = $this->goal(1, (int) $user->ID, 'Actieve wedstrijd', '2026-09-17', true, '');
 
 			ob_start();
 			View::render(
 				'frontend/goals-page.php',
 				[
 					'action_url'     => admin_url('admin-post.php'),
-					'active_goals'   => [$this->goal(1, (int) $user->ID, 'Actieve wedstrijd', '2026-09-09', true, '')],
+					'active_goals'   => [$active_goal],
 					'completed'      => false,
-					'edit_goal'      => null,
+					'edit_goal'      => $active_goal,
 					'error_message'  => '',
 					'inactive_goals' => [$this->goal(2, (int) $user->ID, 'Inactieve wedstrijd', '2026-10-09', false, '00:45:00')],
 					'nonce'          => (new Nonce())->create(Nonce::GOAL_ACTION),
@@ -46,6 +47,8 @@ if (class_exists('WP_UnitTestCase')) {
 
 			self::assertStringContainsString('Actieve wedstrijd', $html);
 			self::assertStringContainsString('Inactieve wedstrijd', $html);
+			self::assertStringContainsString('09-10-2026', $html);
+			self::assertMatchesRegularExpression('/<input name="goal_date"[^>]+placeholder="dd-mm-jjjj"[^>]+value="17-09-2026"/', $html);
 		}
 
 		public function test_frontend_schedule_shows_goal_badge_in_each_visible_row_without_actual_time(): void

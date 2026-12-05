@@ -148,7 +148,10 @@ function get_user_by(string $field, int|string $value): WP_User|false { return n
 function get_user_meta(int $user_id, string $key = '', bool $single = false): mixed { return ''; }
 function get_users(array $args = []): array { return []; }
 function home_url(string $path = '', ?string $scheme = null): string { return $path; }
+function is_front_page(): bool { return false; }
 function is_user_logged_in(): bool { return true; }
+function wp_get_session_token(): string { return ''; }
+function wp_hash(string $data): string { return ''; }
 function language_attributes(string $doctype = 'html'): void {}
 function nocache_headers(): void {}
 function register_block_type(string $block_type, array $args = []): mixed { return null; }

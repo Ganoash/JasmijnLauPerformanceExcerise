@@ -81,6 +81,7 @@ if (class_exists('WP_UnitTestCase')) {
 
 			self::assertTrue($completed['actual_time_completed']);
 			self::assertFalse($already_completed['actual_time_completed']);
+			self::assertSame(false, $this->goals->findById($goal_id)?->active);
 		}
 
 		private function service(): GoalService

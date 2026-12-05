@@ -33,7 +33,7 @@ if (! function_exists('lpt_render_goals_page_list')) {
 					<div>
 						<h3><?php echo esc_html($goal->name); ?></h3>
 						<p class="lpt-goal-meta">
-							<?php echo esc_html(GoalFormatter::date($goal->goalDate)); ?>
+							<?php echo esc_html(GoalFormatter::numericDate($goal->goalDate)); ?>
 							<span><?php echo esc_html(GoalFormatter::targetTime($goal->targetTime)); ?></span>
 						</p>
 						<?php if ($goal->actualTime !== '') : ?>
@@ -82,7 +82,7 @@ $form_goal = $edit_goal;
 		<h2>Inactieve wedstrijden</h2>
 			<?php lpt_render_goals_page_list($inactive_goals, $action_url, $nonce, $target_user_id, $page_url); ?>
 	</section>
-	<section class="lpt-goal-form-section">
+	<section id="lpt-goal-form" class="lpt-goal-form-section">
 		<form method="post" action="<?php echo esc_url($action_url); ?>" class="lpt-goal-form">
 			<input type="hidden" name="action" value="lpt_save_goal">
 			<input type="hidden" name="_lpt_nonce" value="<?php echo esc_attr($nonce); ?>">
@@ -95,8 +95,8 @@ $form_goal = $edit_goal;
 					<input name="name" required value="<?php echo esc_attr($form_goal ? $form_goal->name : ''); ?>">
 				</label>
 				<label>
-					<span>Datum</span>
-					<input name="goal_date" type="date" required value="<?php echo esc_attr($form_goal ? $form_goal->goalDate : ''); ?>">
+				<span>Datum</span>
+				<input name="goal_date" type="text" required pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="dd-mm-jjjj" aria-label="Datum (dd-mm-jjjj)" value="<?php echo esc_attr($form_goal ? GoalFormatter::numericDate($form_goal->goalDate) : ''); ?>">
 				</label>
 				<label>
 					<span>Streeftijd</span>
