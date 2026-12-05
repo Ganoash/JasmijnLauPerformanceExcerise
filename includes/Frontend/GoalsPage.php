@@ -59,7 +59,7 @@ final class GoalsPage
 			'session_key' => wp_hash($session_token),
 		];
 
-		wp_enqueue_style('lpt-goals', LPT_PLUGIN_URL . 'assets/frontend/goals.css', [], LPT_VERSION);
+		$this->enqueueStyles();
 		wp_enqueue_script('lpt-goal-reminder', LPT_PLUGIN_URL . 'assets/frontend/goal-reminder.js', [], LPT_VERSION, true);
 		add_action('wp_footer', static function () use ($data): void {
 			View::render('frontend/goal-reminder.php', $data);
@@ -86,7 +86,7 @@ final class GoalsPage
 			wp_die(esc_html__('Gebruiker niet gevonden.', 'lau-performance-training'));
 		}
 
-		wp_enqueue_style('lpt-goals', LPT_PLUGIN_URL . 'assets/frontend/goals.css', [], LPT_VERSION);
+		$this->enqueueStyles();
 		wp_enqueue_script('lpt-goals', LPT_PLUGIN_URL . 'assets/frontend/goals.js', [], LPT_VERSION, true);
 
 		$goals      = $this->goals->findByUser($user_id);
@@ -175,6 +175,12 @@ final class GoalsPage
 			wp_safe_redirect(add_query_arg('lpt_goal_error', rawurlencode($exception->getMessage()), $this->redirectUrl($user_id)));
 			exit;
 		}
+	}
+
+	private function enqueueStyles(): void
+	{
+		$stylesheet = 'assets/frontend/goals.css';
+		wp_enqueue_style('lpt-goals', LPT_PLUGIN_URL . $stylesheet, [], (string) filemtime(LPT_PLUGIN_DIR . $stylesheet));
 	}
 
 	/**

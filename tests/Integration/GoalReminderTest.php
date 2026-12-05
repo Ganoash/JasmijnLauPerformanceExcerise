@@ -47,6 +47,10 @@ if (class_exists('WP_UnitTestCase')) {
 			}
 
 			self::assertStringContainsString('Hoe gingen je wedstrijden?', $html);
+			self::assertSame(
+				(string) filemtime(LPT_PLUGIN_DIR . 'assets/frontend/goals.css'),
+				wp_styles()->registered['lpt-goals']->ver
+			);
 			self::assertStringContainsString('Vroege &amp; snelle wedstrijd, Middelste wedstrijd en Latere wedstrijd', $html);
 			self::assertStringContainsString("/training-goals/?edit_goal_id=$first_id#lpt-goal-form", $html);
 			self::assertStringNotContainsString('Wedstrijd op wedstrijddag', $html);
