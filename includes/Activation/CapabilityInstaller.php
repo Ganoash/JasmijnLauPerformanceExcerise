@@ -11,8 +11,22 @@ final class CapabilityInstaller
 		'edit_training_types',
 	];
 
+	public function maybeMigrateAthletes(): void
+	{
+		if (get_option('lpt_athlete_role_migrated')) {
+			return;
+		}
+		$this->install();
+
+		foreach (get_users(['fields' => 'all']) as $user) {
+			$user->add_role('athlete');
+		}
+		update_option('lpt_athlete_role_migrated', '1', false);
+	}
+
 	public function install(): void
 	{
+		add_role('athlete', 'Atleet', ['read' => true]);
 		add_role('coach', 'Coach', ['read' => true]);
 
 		foreach (['administrator', 'coach'] as $role_name) {

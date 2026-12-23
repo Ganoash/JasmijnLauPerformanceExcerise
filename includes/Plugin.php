@@ -9,6 +9,7 @@ use LauPerformanceTraining\Admin\SchemaEditorPage;
 use LauPerformanceTraining\Admin\TrainingTypePage;
 use LauPerformanceTraining\Admin\UserOverviewPage;
 use LauPerformanceTraining\Activation\DatabaseInstaller;
+use LauPerformanceTraining\Activation\CapabilityInstaller;
 use LauPerformanceTraining\Ajax\FrontendTrainingSaveAction;
 use LauPerformanceTraining\Blocks\ExerciseDrawBlock;
 use LauPerformanceTraining\Blocks\DashboardSchemaBlock;
@@ -69,6 +70,7 @@ final class Plugin
 		);
 
 		add_action('init', [$database_installer, 'maybeUpgrade'], 5);
+		add_action('init', [new CapabilityInstaller(), 'maybeMigrateAthletes'], 5);
 
 		$training_type_page = new TrainingTypePage(
 			$training_type_repository,

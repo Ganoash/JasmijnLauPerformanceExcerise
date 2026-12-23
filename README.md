@@ -54,3 +54,7 @@ The frontend schema URL format is:
 ```
 
 Opening an allowed missing schema creates the empty week with fourteen slots.
+
+## Athlete overview
+
+On upgrade, existing WordPress users receive the Atleet role once, alongside their existing roles. Assign Atleet to new users who should appear in the training overview; removing it hides them without deleting their training data or coach notes. Coaches can maintain private per-athlete notes from the overview. The current- and next-week indicators say “Ingevuld” when at least one training slot has a description or an exercise; empty automatically generated slots do not count.

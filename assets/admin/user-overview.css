@@ -49,3 +49,7 @@
 	line-height: 1.4;
 	width: 16px;
 }
+
+.lpt-notes-dialog { width: min(42rem, 90vw); max-width: 90vw; }
+.lpt-notes-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.lpt-notes-dialog textarea { display: block; width: 100%; margin-top: .5rem; }

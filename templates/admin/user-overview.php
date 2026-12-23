@@ -31,6 +31,10 @@ $payment_overdue = $payment_overdue ?? [];
 		</p>
 	</form>
 
+	<?php if (isset($_GET['notes_updated'])) : ?>
+		<div class="notice notice-success"><p>Notities opgeslagen.</p></div>
+	<?php endif; ?>
+
 	<?php if (isset($_GET['payment_updated'])) : ?>
 		<div class="notice notice-success"><p>Betaaldatum opgeslagen.</p></div>
 	<?php endif; ?>
@@ -43,7 +47,8 @@ $payment_overdue = $payment_overdue ?? [];
 		<thead>
 			<tr>
 				<th>Naam</th>
-				<th>E-mail</th>
+				<th>Schemacheck</th>
+				<th>Notities</th>
 				<th>Volgende betaling</th>
                 <th>Klachten vorige week</th>
 				<th>Klachten deze week</th>
@@ -55,7 +60,24 @@ $payment_overdue = $payment_overdue ?? [];
 			<?php foreach ($users as $user) : ?>
 				<tr>
 					<td><?php echo esc_html($user->display_name); ?></td>
-					<td><?php echo esc_html($user->user_email); ?></td>
+					<td>
+						<div>Deze week: <a href="<?php echo esc_url(admin_url('admin.php?page=lpt-schema-editor&user_id=' . $user->ID . '&week_start_date=' . rawurlencode($current_week))); ?>"><?php echo ! empty($current_week_filled[$user->ID]) ? 'Ingevuld' : 'Nog niet ingevuld'; ?></a></div>
+						<div>Volgende week: <a href="<?php echo esc_url(admin_url('admin.php?page=lpt-schema-editor&user_id=' . $user->ID . '&week_start_date=' . rawurlencode($next_week))); ?>"><?php echo ! empty($next_week_filled[$user->ID]) ? 'Ingevuld' : 'Nog niet ingevuld'; ?></a></div>
+					</td>
+					<td>
+						<button type="button" class="button lpt-notes-open" data-dialog="lpt-notes-<?php echo esc_attr((string) $user->ID); ?>">Notities</button>
+						<dialog id="lpt-notes-<?php echo esc_attr((string) $user->ID); ?>" class="lpt-notes-dialog" aria-labelledby="lpt-notes-title-<?php echo esc_attr((string) $user->ID); ?>">
+							<form method="post" action="<?php echo esc_url($action_url); ?>">
+								<h2 id="lpt-notes-title-<?php echo esc_attr((string) $user->ID); ?>">Notities voor <?php echo esc_html($user->display_name); ?></h2>
+								<input type="hidden" name="action" value="lpt_save_user_notes">
+								<input type="hidden" name="_lpt_nonce" value="<?php echo esc_attr($notes_nonce); ?>">
+								<input type="hidden" name="user_id" value="<?php echo esc_attr((string) $user->ID); ?>">
+								<label for="lpt-notes-text-<?php echo esc_attr((string) $user->ID); ?>">Notities</label>
+								<textarea id="lpt-notes-text-<?php echo esc_attr((string) $user->ID); ?>" name="notes" rows="12"><?php echo esc_textarea((string) get_user_meta($user->ID, 'lpt_coach_notes', true)); ?></textarea>
+								<p><button type="submit" class="button button-primary">Opslaan</button> <button type="button" class="button lpt-notes-close">Annuleren</button></p>
+							</form>
+						</dialog>
+					</td>
 					<td>
 						<?php
 						$next_payment_date = $payment_dates[$user->ID] ?? '';

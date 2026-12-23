@@ -22,11 +22,79 @@ if (class_exists('WP_UnitTestCase')) {
 		{
 			parent::set_up();
 			(new DatabaseInstaller())->install();
+			(new \LauPerformanceTraining\Activation\CapabilityInstaller())->install();
+		}
+
+		public function test_only_athletes_are_shown_without_email_and_with_private_notes(): void
+		{
+			$athlete = self::factory()->user->create(['role' => 'athlete', 'display_name' => 'Zichtbare Atleet', 'user_email' => 'private@example.test']);
+			self::factory()->user->create(['role' => 'subscriber', 'display_name' => 'Verborgen Gebruiker']);
+			update_user_meta($athlete, 'lpt_coach_notes', "Regel één\nRegel twee");
+			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+			ob_start();
+			(new UserOverviewPage(new DateFactory()))->render();
+			$html = (string) ob_get_clean();
+			self::assertStringContainsString('Zichtbare Atleet', $html);
+			self::assertStringNotContainsString('Verborgen Gebruiker', $html);
+			self::assertStringNotContainsString('private@example.test', $html);
+			self::assertStringContainsString('Regel één', $html);
+			self::assertStringContainsString('lpt_save_user_notes', $html);
+			get_user_by('id', $athlete)->remove_role('athlete');
+			self::assertSame("Regel één\nRegel twee", get_user_meta($athlete, 'lpt_coach_notes', true));
+		}
+
+		public function test_current_and_next_week_statuses_are_independent(): void
+		{
+			$athlete = self::factory()->user->create(['role' => 'athlete']);
+			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+			$dates = new DateFactory();
+			$current = Week::fromDate($dates->now());
+			$next = $current->plusWeeks(1);
+			$schemas = new SchemaRepository();
+			$trainings = new TrainingRepository();
+			$creation = new SchemaCreationService($schemas, $trainings, $dates);
+			$current_id = $creation->createForUserWeek($athlete, $current);
+			$creation->createForUserWeek($athlete, $next);
+			$slot = $trainings->findBySchema($current_id)[0];
+			$trainings->updateCoachFields($slot->id, ['description' => 'Duurloop', 'primary_training_type_id' => null, 'coach_comment' => '']);
+			ob_start();
+			(new UserOverviewPage($dates, null, null, $schemas, $trainings))->render();
+			$html = (string) ob_get_clean();
+			self::assertMatchesRegularExpression('/Deze week: <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $current->startDate() . '">Ingevuld<\/a>/s', $html);
+			self::assertMatchesRegularExpression('/Volgende week: <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $next->startDate() . '">Nog niet ingevuld<\/a>/s', $html);
+		}
+
+		public function test_next_week_status_tracks_training_entries(): void
+		{
+			$athlete = self::factory()->user->create(['role' => 'athlete', 'display_name' => 'Planning Atleet']);
+			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+			$dates = new DateFactory();
+			$week = Week::fromDate($dates->now())->plusWeeks(1);
+			$schemas = new SchemaRepository();
+			$trainings = new TrainingRepository();
+			$id = (new SchemaCreationService($schemas, $trainings, $dates))->createForUserWeek($athlete, $week);
+			$slot = $trainings->findBySchema($id)[0];
+			$page = new UserOverviewPage($dates, null, null, $schemas, $trainings);
+			ob_start();
+			$page->render();
+			self::assertStringContainsString('Nog niet ingevuld', (string) ob_get_clean());
+			$fields = ['description' => 'Duurloop', 'primary_training_type_id' => null, 'coach_comment' => ''];
+			$trainings->updateCoachFields($slot->id, $fields);
+			ob_start();
+			$page->render();
+			$html = (string) ob_get_clean();
+			self::assertStringContainsString('>Ingevuld</a>', $html);
+			self::assertStringContainsString('week_start_date=' . $week->startDate(), $html);
+			$fields['description'] = '';
+			$trainings->updateCoachFields($slot->id, $fields);
+			ob_start();
+			$page->render();
+			self::assertStringContainsString('Nog niet ingevuld', (string) ob_get_clean());
 		}
 
 		public function test_renders_current_and_last_week_injury_comments_for_coach_overview(): void
 		{
-			$athlete_id = self::factory()->user->create(['display_name' => 'Blessure Atleet']);
+			$athlete_id = self::factory()->user->create(['display_name' => 'Blessure Atleet', 'role' => 'athlete']);
 			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
 
 			$schemas           = new SchemaRepository();
@@ -78,7 +146,7 @@ if (class_exists('WP_UnitTestCase')) {
 
 		public function test_renders_payment_date_controls_and_marks_overdue_dates(): void
 		{
-			$athlete_id = self::factory()->user->create(['display_name' => 'Betaal Atleet']);
+			$athlete_id = self::factory()->user->create(['display_name' => 'Betaal Atleet', 'role' => 'athlete']);
 			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
 
 			$overdue_date = (new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Amsterdam')))->format('Y-m-d');

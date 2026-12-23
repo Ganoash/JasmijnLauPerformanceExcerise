@@ -30,6 +30,7 @@ final class UserOverviewPage
 	public function register(): void
 	{
 		add_action('admin_post_lpt_save_user_training_preference', [$this, 'saveTrainingPreference']);
+		add_action('admin_post_lpt_save_user_notes', [$this, 'saveNotes']);
 		add_action('admin_post_lpt_save_user_payment', [$this, 'savePayment']);
 		add_action('admin_enqueue_scripts', [$this, 'enqueueStyles']);
 	}
@@ -43,6 +44,7 @@ final class UserOverviewPage
 		$search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
 		$users  = get_users(
 			[
+				'role'           => 'athlete',
 				'search'         => $search !== '' ? '*' . $search . '*' : '',
 				'search_columns' => ['user_login', 'user_email', 'display_name'],
 				'number'         => 50,
@@ -59,8 +61,12 @@ final class UserOverviewPage
 			[
 				'action_url'                => admin_url('admin-post.php'),
 				'current_week'              => $current_week->startDate(),
+				'current_week_filled'       => $this->weekFilled($users, $current_week->startDate()),
 				'injury_comments'           => $this->injuryCommentsByUser($users, $current_week->startDate()),
 				'last_week_injury_comments' => $this->injuryCommentsByUser($users, $last_week->startDate()),
+				'next_week'                 => $current_week->plusWeeks(1)->startDate(),
+				'next_week_filled'          => $this->weekFilled($users, $current_week->plusWeeks(1)->startDate()),
+				'notes_nonce'               => $this->nonce()->create(Nonce::USER_NOTES_ACTION),
 				'nonce'                     => $this->nonce()->create(Nonce::USER_TRAINING_PREFERENCE_ACTION),
 				'payment_dates'             => $this->paymentDates($users),
 				'payment_nonce'             => $this->nonce()->create(Nonce::USER_PAYMENT_ACTION),
@@ -70,6 +76,44 @@ final class UserOverviewPage
 				'users'                     => $users,
 			]
 		);
+	}
+
+	public function saveNotes(): void
+	{
+		if (! current_user_can('manage_training_schemas')) {
+			wp_die(esc_html__('Je hebt geen toegang tot deze pagina.', 'lau-performance-training'));
+		}
+		$nonce = isset($_POST['_lpt_nonce']) ? sanitize_text_field(wp_unslash($_POST['_lpt_nonce'])) : '';
+		if (! $this->nonce()->verify($nonce, Nonce::USER_NOTES_ACTION)) {
+			wp_die(esc_html__('Ongeldige beveiligingscode.', 'lau-performance-training'));
+		}
+		$user_id = isset($_POST['user_id']) ? (int) $_POST['user_id'] : 0;
+		if ($user_id > 0 && get_user_by('id', $user_id)) {
+			$notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
+			update_user_meta($user_id, 'lpt_coach_notes', wp_slash($notes));
+		}
+		wp_safe_redirect(admin_url('admin.php?page=lpt-training&notes_updated=1'));
+		exit;
+	}
+
+	/** @param \WP_User[] $users @return array<int,bool> */
+	private function weekFilled(array $users, string $week): array
+	{
+		$filled = [];
+		foreach ($users as $user) {
+			$schema = $this->schemas()->findByUserAndWeek((int) $user->ID, $week);
+			$filled[(int) $user->ID] = false;
+			if (! $schema) {
+				continue;
+			}
+			foreach ($this->trainings()->findBySchema($schema->id) as $training) {
+				if (trim($training->description) !== '' || $training->primaryTrainingTypeId !== null || $this->trainings()->linkedTypeIds($training->id) !== []) {
+					$filled[(int) $user->ID] = true;
+					break;
+				}
+			}
+		}
+		return $filled;
 	}
 
 	public function saveTrainingPreference(): void
@@ -138,6 +182,7 @@ final class UserOverviewPage
 			return;
 		}
 
+		wp_enqueue_script('lpt-user-overview', LPT_PLUGIN_URL . 'assets/admin/user-overview.js', [], LPT_VERSION, true);
 		wp_enqueue_style(
 			'lpt-user-overview',
 			LPT_PLUGIN_URL . 'assets/admin/user-overview.css',

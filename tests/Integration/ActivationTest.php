@@ -9,6 +9,20 @@ use LauPerformanceTraining\Activation\DatabaseInstaller;
 if (class_exists('WP_UnitTestCase')) {
 	final class ActivationTest extends \WP_UnitTestCase
 	{
+		public function test_athlete_migration_runs_once_and_preserves_existing_roles(): void
+		{
+			delete_option('lpt_athlete_role_migrated');
+			$user_id = self::factory()->user->create(['role' => 'subscriber']);
+			$installer = new CapabilityInstaller();
+			$installer->maybeMigrateAthletes();
+			$user = get_user_by('id', $user_id);
+			self::assertContains('subscriber', $user->roles);
+			self::assertContains('athlete', $user->roles);
+			$user->remove_role('athlete');
+			$installer->maybeMigrateAthletes();
+			self::assertNotContains('athlete', get_user_by('id', $user_id)->roles);
+		}
+
 		public function test_database_installer_creates_required_tables(): void
 		{
 			global $wpdb;

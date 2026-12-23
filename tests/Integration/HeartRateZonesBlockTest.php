@@ -38,11 +38,11 @@ if (class_exists('WP_UnitTestCase')) {
 
 			$html = (new HeartRateZonesBlock(new HeartRateZonesRepository()))->render();
 
-			self::assertStringContainsString('Zone 1: tot en met 120 bpm', $html);
+			self::assertStringContainsString('Zone 1: ≤ 120 bpm', $html);
 			self::assertStringContainsString('Zone 2: 121-139 bpm', $html);
 			self::assertStringContainsString('Zone 3: 140-159 bpm', $html);
 			self::assertStringContainsString('Zone 4: 160-179 bpm', $html);
-			self::assertStringContainsString('Zone 5: vanaf 180 bpm', $html);
+			self::assertStringContainsString('Zone 5: ≥ 180 bpm', $html);
 		}
 
 		public function test_block_renders_lactate_test_link_when_logged_in_user_has_no_zones(): void

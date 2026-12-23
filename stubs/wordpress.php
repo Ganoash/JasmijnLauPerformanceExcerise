@@ -180,6 +180,7 @@ function wp_schedule_event(int $timestamp, string $recurrence, string $hook, arr
 function wp_send_json_error(mixed $value = null, int $status_code = null, int $flags = 0): never { exit; }
 function wp_send_json_success(mixed $value = null, int $status_code = null, int $flags = 0): never { exit; }
 function wp_unslash(mixed $value): mixed { return $value; }
+function wp_slash(mixed $value): mixed { return $value; }
 function wp_timezone(): DateTimeZone { return new DateTimeZone('Europe/Amsterdam'); }
 function wp_verify_nonce(string $nonce, string|int $action = -1): int|false { return 1; }
 
