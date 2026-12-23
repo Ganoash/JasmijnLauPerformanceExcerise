@@ -197,7 +197,7 @@ final class UserOverviewPage
 			'lpt-user-overview',
 			LPT_PLUGIN_URL . 'assets/admin/user-overview.css',
 			[],
-			LPT_VERSION
+			LPT_VERSION . '-2'
 		);
 	}
 

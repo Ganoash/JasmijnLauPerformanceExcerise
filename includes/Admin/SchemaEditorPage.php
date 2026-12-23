@@ -196,7 +196,7 @@ final class SchemaEditorPage
             : get_current_user_id();
 
         wp_enqueue_script('lpt-user-overview', LPT_PLUGIN_URL . 'assets/admin/user-overview.js', [], LPT_VERSION, true);
-        wp_enqueue_style('lpt-user-overview', LPT_PLUGIN_URL . 'assets/admin/user-overview.css', [], LPT_VERSION);
+        wp_enqueue_style('lpt-user-overview', LPT_PLUGIN_URL . 'assets/admin/user-overview.css', [], LPT_VERSION . '-2');
 
         wp_enqueue_script(
             'lpt-schema-editor',

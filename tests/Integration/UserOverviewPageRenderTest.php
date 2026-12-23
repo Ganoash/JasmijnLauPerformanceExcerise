@@ -60,8 +60,8 @@ if (class_exists('WP_UnitTestCase')) {
 			ob_start();
 			(new UserOverviewPage($dates, null, null, $schemas, $trainings))->render();
 			$html = (string) ob_get_clean();
-			self::assertMatchesRegularExpression('/Deze week: <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $current->startDate() . '">Ingevuld<\/a>/s', $html);
-			self::assertMatchesRegularExpression('/Volgende week: <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $next->startDate() . '">Nog niet ingevuld<\/a>/s', $html);
+			self::assertMatchesRegularExpression('/Deze week: <span class="lpt-schedule-status is-filled" aria-hidden="true">✓<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $current->startDate() . '">Ingevuld<\/a>/s', $html);
+			self::assertMatchesRegularExpression('/Volgende week: <span class="lpt-schedule-status is-empty" aria-hidden="true">✕<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $next->startDate() . '">Nog niet ingevuld<\/a>/s', $html);
 		}
 
 		public function test_next_week_status_tracks_training_entries(): void
