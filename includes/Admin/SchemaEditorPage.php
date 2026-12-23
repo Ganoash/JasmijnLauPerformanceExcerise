@@ -85,6 +85,7 @@ final class SchemaEditorPage
 				'linked_types'          => $this->linkedTypeMap($schema_id),
 				'linked_training_types' => $this->linkedTrainingTypesForEditor($schema_id),
 				'nonce'                 => $this->nonce->create(Nonce::ADMIN_SCHEMA_ACTION),
+				'notes_nonce'           => $this->nonce->create(Nonce::USER_NOTES_ACTION),
 				'previous_descriptions' => $this->previousDescriptionMap($user_id, $week, $show_time_of_day),
 				'schema'                => $schema,
 				'show_time_of_day'      => $show_time_of_day,
@@ -193,6 +194,9 @@ final class SchemaEditorPage
         $user_id = isset($_GET['user_id'])
             ? absint($_GET['user_id'])
             : get_current_user_id();
+
+        wp_enqueue_script('lpt-user-overview', LPT_PLUGIN_URL . 'assets/admin/user-overview.js', [], LPT_VERSION, true);
+        wp_enqueue_style('lpt-user-overview', LPT_PLUGIN_URL . 'assets/admin/user-overview.css', [], LPT_VERSION);
 
         wp_enqueue_script(
             'lpt-schema-editor',

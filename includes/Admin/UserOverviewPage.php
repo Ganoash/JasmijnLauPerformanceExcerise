@@ -14,6 +14,7 @@ use LauPerformanceTraining\Services\UserTrainingPreferenceService;
 use LauPerformanceTraining\Support\DateFactory;
 use LauPerformanceTraining\Support\Nonce;
 use LauPerformanceTraining\Support\View;
+use LauPerformanceTraining\Validation\DateValidator;
 
 final class UserOverviewPage
 {
@@ -92,7 +93,16 @@ final class UserOverviewPage
 			$notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
 			update_user_meta($user_id, 'lpt_coach_notes', wp_slash($notes));
 		}
-		wp_safe_redirect(admin_url('admin.php?page=lpt-training&notes_updated=1'));
+		$redirect = admin_url('admin.php?page=lpt-training&notes_updated=1');
+		if ($user_id > 0 && isset($_POST['return_week'])) {
+			try {
+				$week = (new DateValidator())->weekFromRequestDate(sanitize_text_field(wp_unslash($_POST['return_week'])));
+				$redirect = admin_url('admin.php?page=lpt-schema-editor&user_id=' . $user_id . '&week_start_date=' . rawurlencode($week->startDate()) . '&notes_updated=1');
+			} catch (InvalidArgumentException $exception) {
+				// Use the overview if the return week is invalid.
+			}
+		}
+		wp_safe_redirect($redirect);
 		exit;
 	}
 

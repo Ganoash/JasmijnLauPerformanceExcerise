@@ -55,6 +55,10 @@ $rendered_goal_days = [];
 		<a class="button" href="<?php echo esc_url($frontend_url); ?>" target="_blank" rel="noopener">Frontend bekijken</a>
 	</p>
 
+	<?php if (isset($_GET['notes_updated'])) : ?>
+		<div class="notice notice-success"><p>Notities opgeslagen.</p></div>
+	<?php endif; ?>
+
 	<?php if (isset($_GET['updated'])) : ?>
 		<div class="notice notice-success"><p>Schema opgeslagen.</p></div>
 	<?php endif; ?>
@@ -78,6 +82,10 @@ $rendered_goal_days = [];
 		</ul>
 	<?php endif; ?>
 	<a href="<?php echo esc_url(home_url('/training-goals/' . $user->ID . '/')) ?>" >Wedstrijden aanpassen</a>
+	<div>
+		<?php $notes_return_week = $week->startDate(); ?>
+		<?php include __DIR__ . '/coach-notes.php'; ?>
+	</div>
 
 	<form method="post" action="<?php echo esc_url($action_url); ?>">
 		<input type="hidden" name="action" value="lpt_save_schema">

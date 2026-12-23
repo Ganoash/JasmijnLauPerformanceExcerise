@@ -27,6 +27,22 @@ if (class_exists('WP_UnitTestCase')) {
 			(new DatabaseInstaller())->install();
 		}
 
+		public function test_coach_notes_are_available_below_races_for_selected_week(): void
+		{
+			$user_id = self::factory()->user->create(['display_name' => 'Schema Athlete']);
+			update_user_meta($user_id, 'lpt_coach_notes', "Privé notitie\ntweede regel");
+			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+			$_GET['user_id'] = (string) $user_id;
+			$_GET['week_start_date'] = '2026-08-17';
+			ob_start();
+			$this->schemaEditorPage(new TrainingTypeRepository())->render();
+			$html = (string) ob_get_clean();
+			self::assertGreaterThan(strpos($html, 'Wedstrijden aanpassen'), strpos($html, 'lpt-notes-open'));
+			self::assertStringContainsString('Privé notitie', $html);
+			self::assertStringContainsString('name="action" value="lpt_save_user_notes"', $html);
+			self::assertStringContainsString('name="return_week" value="2026-08-17"', $html);
+		}
+
 		public function test_extra_exercises_render_as_checkboxes_for_all_training_types(): void
 		{
 			$user_id = self::factory()->user->create(['display_name' => 'Schema Athlete']);

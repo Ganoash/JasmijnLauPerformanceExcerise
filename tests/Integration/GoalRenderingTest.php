@@ -96,6 +96,7 @@ if (class_exists('WP_UnitTestCase')) {
 					'linked_types'          => [1 => [], 2 => []],
 					'linked_training_types' => [],
 					'nonce'                 => (new Nonce())->create(Nonce::ADMIN_SCHEMA_ACTION),
+					'notes_nonce'           => (new Nonce())->create(Nonce::USER_NOTES_ACTION),
 					'schema'                => new Schema(1, (int) $user->ID, '2026-08-17'),
 					'show_time_of_day'      => true,
 					'training_types'        => [],
