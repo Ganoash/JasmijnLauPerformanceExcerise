@@ -43,6 +43,23 @@ if (class_exists('WP_UnitTestCase')) {
 			self::assertStringContainsString('name="return_week" value="2026-08-17"', $html);
 		}
 
+		public function test_schema_fields_have_labels_for_each_training_slot(): void
+		{
+			$user_id = self::factory()->user->create();
+			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+			$_GET['user_id'] = (string) $user_id;
+			$_GET['week_start_date'] = '2026-08-17';
+			ob_start();
+			$this->schemaEditorPage(new TrainingTypeRepository())->render();
+			$html = (string) ob_get_clean();
+			self::assertStringContainsString('class="widefat striped lpt-schema-table"', $html);
+			self::assertStringContainsString('for="lpt-description-0"', $html);
+			self::assertStringContainsString('id="lpt-description-0"', $html);
+			self::assertStringContainsString('for="lpt-primary-type-0"', $html);
+			self::assertStringContainsString('for="lpt-coach-comment-0"', $html);
+			self::assertStringContainsString('class="lpt-schema-save"', $html);
+		}
+
 		public function test_extra_exercises_render_as_checkboxes_for_all_training_types(): void
 		{
 			$user_id = self::factory()->user->create(['display_name' => 'Schema Athlete']);

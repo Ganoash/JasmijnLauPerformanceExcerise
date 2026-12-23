@@ -26,7 +26,7 @@ $goals_by_date = $goals_by_date ?? [];
 $previous_descriptions = $previous_descriptions ?? [];
 $rendered_goal_days = [];
 ?>
-<div class="wrap">
+<div class="wrap lpt-schema-editor">
 	<h1>Schema voor <?php echo esc_html($user->display_name); ?></h1>
 
 	<p>
@@ -48,7 +48,7 @@ $rendered_goal_days = [];
 	</strong>
 	</p>
 
-	<p>
+	<p class="lpt-week-navigation">
 		<a class="button" href="<?php echo esc_url(admin_url('admin.php?page=lpt-schema-editor&user_id=' . $user->ID . '&week_start_date=' . rawurlencode($week->plusWeeks(-1)->startDate()))); ?>">Vorige week</a>
 		<a class="button" href="<?php echo esc_url(admin_url('admin.php?page=lpt-schema-editor&user_id=' . $user->ID)); ?>">Huidige week</a>
 		<a class="button" href="<?php echo esc_url(admin_url('admin.php?page=lpt-schema-editor&user_id=' . $user->ID . '&week_start_date=' . rawurlencode($week->plusWeeks(1)->startDate()))); ?>">Volgende week</a>
@@ -93,7 +93,7 @@ $rendered_goal_days = [];
 		<input type="hidden" name="user_id" value="<?php echo esc_attr((string) $user->ID); ?>">
 		<input type="hidden" name="week_start_date" value="<?php echo esc_attr($week->startDate()); ?>">
 
-		<table class="widefat striped">
+		<table class="widefat striped lpt-schema-table">
 			<thead>
 				<tr>
 					<th>Dag</th>
@@ -113,8 +113,8 @@ $rendered_goal_days = [];
 					$previous_description = trim($previous_descriptions[$slot_key] ?? '');
 					$rendered_goal_days[$training->dayIndex] = true;
 					?>
-					<tr>
-						<td>
+					<tr class="lpt-schema-slot">
+						<td class="lpt-schema-slot__heading">
 							<strong><?php echo esc_html($day_names[$training->dayIndex]); ?></strong><br>
 							<?php echo esc_html(date_i18n('d-m-Y', strtotime($training_date))); ?>
 							<?php if ($show_time_of_day) : ?>
@@ -132,7 +132,8 @@ $rendered_goal_days = [];
 							<input type="hidden" name="trainings[<?php echo esc_attr((string) $index); ?>][training_id]" value="<?php echo esc_attr((string) $training->id); ?>">
 						</td>
 						<td>
-							<textarea name="trainings[<?php echo esc_attr((string) $index); ?>][description]" rows="4" class="large-text"><?php echo esc_textarea($training->description); ?></textarea>
+							<label class="lpt-schema-field-label" for="lpt-description-<?php echo esc_attr((string) $index); ?>">Training <span class="screen-reader-text"><?php echo esc_html($day_names[$training->dayIndex] . ($show_time_of_day ? ' ' . ($time_names[$training->timeOfDay] ?? $training->timeOfDay) : '')); ?></span></label>
+							<textarea id="lpt-description-<?php echo esc_attr((string) $index); ?>" name="trainings[<?php echo esc_attr((string) $index); ?>][description]" rows="4" class="large-text"><?php echo esc_textarea($training->description); ?></textarea>
 							<div class="lpt-previous-training" aria-label="Training vorige week">
 								<strong class="lpt-previous-training__label">Vorige week</strong>
 								<?php if ($previous_description !== '') : ?>
@@ -143,7 +144,8 @@ $rendered_goal_days = [];
 							</div>
 						</td>
 						<td>
-							<select name="trainings[<?php echo esc_attr((string) $index); ?>][primary_training_type_id]">
+							<label class="lpt-schema-field-label" for="lpt-primary-type-<?php echo esc_attr((string) $index); ?>">Primaire oefening <span class="screen-reader-text"><?php echo esc_html($day_names[$training->dayIndex] . ($show_time_of_day ? ' ' . ($time_names[$training->timeOfDay] ?? $training->timeOfDay) : '')); ?></span></label>
+							<select id="lpt-primary-type-<?php echo esc_attr((string) $index); ?>" name="trainings[<?php echo esc_attr((string) $index); ?>][primary_training_type_id]">
 								<option value="">Geen</option>
 								<?php foreach ($training_types as $type) : ?>
 									<option value="<?php echo esc_attr((string) $type->id); ?>" <?php selected($training->primaryTrainingTypeId, $type->id); ?>>
@@ -154,7 +156,7 @@ $rendered_goal_days = [];
 						</td>
 						<td>
 							<fieldset class="lpt-extra-exercises">
-								<legend class="screen-reader-text">Extra oefeningen</legend>
+								<legend class="lpt-schema-field-label">Extra oefeningen <span class="screen-reader-text"><?php echo esc_html($day_names[$training->dayIndex] . ($show_time_of_day ? ' ' . ($time_names[$training->timeOfDay] ?? $training->timeOfDay) : '')); ?></span></legend>
 								<?php foreach ($linked_training_types as $type) : ?>
 									<label>
 										<input
@@ -173,9 +175,11 @@ $rendered_goal_days = [];
 							<p class="description">Selecteer een of meerdere oefeningen naast de primaire training.</p>
 						</td>
 						<td>
-							<textarea name="trainings[<?php echo esc_attr((string) $index); ?>][coach_comment]" rows="4" class="large-text"><?php echo esc_textarea($training->coachComment); ?></textarea>
+							<label class="lpt-schema-field-label" for="lpt-coach-comment-<?php echo esc_attr((string) $index); ?>">Coachopmerking <span class="screen-reader-text"><?php echo esc_html($day_names[$training->dayIndex] . ($show_time_of_day ? ' ' . ($time_names[$training->timeOfDay] ?? $training->timeOfDay) : '')); ?></span></label>
+							<textarea id="lpt-coach-comment-<?php echo esc_attr((string) $index); ?>" name="trainings[<?php echo esc_attr((string) $index); ?>][coach_comment]" rows="4" class="large-text"><?php echo esc_textarea($training->coachComment); ?></textarea>
 						</td>
 						<td>
+							<span class="lpt-schema-field-label">Ingevuld door atleet</span>
 							Lopen: <?php echo esc_html($training->actualRunningDistance === null ? '-' : (string) $training->actualRunningDistance); ?><br>
 							Fietsen: <?php echo esc_html($training->actualCyclingDistance === null ? '-' : (string) $training->actualCyclingDistance); ?><br>
 							Zwemmen: <?php echo esc_html($training->actualSwimmingDistance === null ? '-' : (string) $training->actualSwimmingDistance); ?><br>
@@ -188,6 +192,6 @@ $rendered_goal_days = [];
 			</tbody>
 		</table>
 
-		<?php submit_button('Schema opslaan'); ?>
+		<div class="lpt-schema-save"><?php submit_button('Schema opslaan'); ?></div>
 	</form>
 </div>

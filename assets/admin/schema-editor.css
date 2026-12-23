@@ -23,3 +23,116 @@
 	color: #646970;
 	font-style: italic;
 }
+
+.lpt-schema-field-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media screen and (max-width: 782px) {
+	.lpt-schema-editor .lpt-week-navigation {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.lpt-schema-editor .lpt-week-navigation .button {
+		margin: 0;
+	}
+
+	.lpt-schema-editor .lpt-schema-table,
+	.lpt-schema-editor .lpt-schema-table tbody,
+	.lpt-schema-editor .lpt-schema-table tr,
+	.lpt-schema-editor .lpt-schema-table td {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+	}
+
+	.lpt-schema-editor .lpt-schema-table {
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.lpt-schema-editor .lpt-schema-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+
+	.lpt-schema-editor .lpt-schema-table .lpt-schema-slot {
+		background: #fff;
+		border: 1px solid #c3c4c7;
+		border-radius: 4px;
+		margin: 0 0 16px;
+		overflow: hidden;
+	}
+
+	.lpt-schema-editor .lpt-schema-table td {
+		border: 0;
+		padding: 8px 14px;
+	}
+
+	.lpt-schema-editor .lpt-schema-table .lpt-schema-slot__heading {
+		background: #f0f0f1;
+		border-bottom: 1px solid #dcdcde;
+		color: #1d2327;
+		font-size: 15px;
+		padding: 12px 14px;
+	}
+
+	.lpt-schema-editor .lpt-schema-field-label {
+		position: static;
+		display: block;
+		width: auto;
+		height: auto;
+		margin: 0 0 6px;
+		clip: auto;
+		overflow: visible;
+		white-space: normal;
+		font-weight: 600;
+	}
+
+	.lpt-schema-editor .lpt-schema-table textarea,
+	.lpt-schema-editor .lpt-schema-table select {
+		box-sizing: border-box;
+		max-width: 100%;
+		width: 100%;
+	}
+
+	.lpt-schema-editor .lpt-extra-exercises label {
+		display: inline-block;
+		padding: 5px 0;
+	}
+
+	.lpt-schema-editor .lpt-schema-save {
+		position: sticky;
+		bottom: 0;
+		z-index: 10;
+		background: #f0f0f1;
+		border-top: 1px solid #c3c4c7;
+		margin: 0 -10px;
+		padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+	}
+
+	.lpt-schema-editor .lpt-schema-save .submit {
+		margin: 0;
+		padding: 0;
+	}
+
+	.lpt-schema-editor .lpt-schema-save .button {
+		min-height: 44px;
+		width: 100%;
+	}
+}

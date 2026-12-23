@@ -210,7 +210,7 @@ final class SchemaEditorPage
 			'lpt-schema-editor',
 			LPT_PLUGIN_URL . 'assets/admin/schema-editor.css',
 			[],
-			LPT_VERSION
+			LPT_VERSION . '-mobile-1'
 		);
 
         wp_localize_script(
