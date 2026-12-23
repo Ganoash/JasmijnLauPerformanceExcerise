@@ -60,8 +60,28 @@ if (class_exists('WP_UnitTestCase')) {
 			ob_start();
 			(new UserOverviewPage($dates, null, null, $schemas, $trainings))->render();
 			$html = (string) ob_get_clean();
-			self::assertMatchesRegularExpression('/Deze week: <span class="lpt-schedule-status is-filled" aria-hidden="true">✓<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $current->startDate() . '">Ingevuld<\/a>/s', $html);
-			self::assertMatchesRegularExpression('/Volgende week: <span class="lpt-schedule-status is-empty" aria-hidden="true">✕<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $next->startDate() . '">Nog niet ingevuld<\/a>/s', $html);
+			self::assertMatchesRegularExpression('/Deze week: <span class="lpt-schedule-status is-filled" aria-hidden="true">✓<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $current->startDate() . '">Ingevuld<\/a> <span class="lpt-schedule-count">\(1\/14\)<\/span>/s', $html);
+			self::assertMatchesRegularExpression('/Volgende week: <span class="lpt-schedule-status is-empty" aria-hidden="true">✕<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $next->startDate() . '">Nog niet ingevuld<\/a> <span class="lpt-schedule-count">\(0\/14\)<\/span>/s', $html);
+		}
+
+		public function test_count_uses_visible_slots_for_one_training_per_day(): void
+		{
+			$athlete = self::factory()->user->create(['role' => 'athlete']);
+			wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
+			$preferences = new \LauPerformanceTraining\Services\UserTrainingPreferenceService();
+			$preferences->setTrainingsPerDay($athlete, 1);
+			$dates = new DateFactory();
+			$week = Week::fromDate($dates->now());
+			$schemas = new SchemaRepository();
+			$trainings = new TrainingRepository();
+			$id = (new SchemaCreationService($schemas, $trainings, $dates))->createForUserWeek($athlete, $week);
+			$fields = ['description' => 'Training', 'primary_training_type_id' => null, 'coach_comment' => ''];
+			$trainings->updateCoachFields($trainings->findBySlot($id, 0, 'morning')->id, $fields);
+			$trainings->updateCoachFields($trainings->findBySlot($id, 1, 'afternoon')->id, $fields);
+			ob_start();
+			(new UserOverviewPage($dates, $preferences, null, $schemas, $trainings))->render();
+			$html = (string) ob_get_clean();
+			self::assertMatchesRegularExpression('/Deze week: <span class="lpt-schedule-status is-filled"[^>]*>✓<\/span> <a href="[^"]*user_id=' . $athlete . '&#038;week_start_date=' . $week->startDate() . '">Ingevuld<\/a> <span class="lpt-schedule-count">\(1\/7\)<\/span>/s', $html);
 		}
 
 		public function test_next_week_status_tracks_training_entries(): void

@@ -106,20 +106,23 @@ final class UserOverviewPage
 		exit;
 	}
 
-	/** @param \WP_User[] $users @return array<int,bool> */
+	/** @param \WP_User[] $users @return array<int,int> */
 	private function weekFilled(array $users, string $week): array
 	{
 		$filled = [];
 		foreach ($users as $user) {
 			$schema = $this->schemas()->findByUserAndWeek((int) $user->ID, $week);
-			$filled[(int) $user->ID] = false;
+			$filled[(int) $user->ID] = 0;
 			if (! $schema) {
 				continue;
 			}
+			$one_per_day = $this->userPreferences()->trainingsPerDay((int) $user->ID) === 1;
 			foreach ($this->trainings()->findBySchema($schema->id) as $training) {
+				if ($one_per_day && $training->timeOfDay !== TrainingRepository::TIME_AFTERNOON) {
+					continue;
+				}
 				if (trim($training->description) !== '' || $training->primaryTrainingTypeId !== null || $this->trainings()->linkedTypeIds($training->id) !== []) {
-					$filled[(int) $user->ID] = true;
-					break;
+					$filled[(int) $user->ID]++;
 				}
 			}
 		}
